@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>stavkinasport.com</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: 'Segoe UI', Arial; background:#020617; color:#e2e8f0; }
+
+    nav { display:flex; justify-content:space-between; align-items:center; padding:15px 30px; border-bottom:1px solid #1e293b; }
+    nav h1 { color:#22c55e; }
+    nav a { color:#cbd5f5; margin-left:20px; text-decoration:none; }
+
+    .container { padding:30px; }
+    .title { font-size:28px; margin-bottom:20px; }
+
+    .card { background:#0f172a; padding:20px; border-radius:16px; margin-bottom:15px; border:1px solid #1e293b; }
+
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:15px; }
+
+    button { background:#22c55e; border:none; padding:10px 18px; border-radius:10px; cursor:pointer; }
+
+    .badge { background:#22c55e; color:black; padding:3px 8px; border-radius:8px; font-size:12px; }
+
+    .hidden { display:none; }
+
+    .case-modal {
+      position:fixed; inset:0; background:rgba(0,0,0,0.85);
+      display:none; align-items:center; justify-content:center; flex-direction:column;
+    }
+    .case-modal.active { display:flex; }
+
+    .roulette { width:600px; overflow:hidden; border:2px solid #22c55e; border-radius:12px; }
+    .track { display:flex; gap:10px; padding:10px; transition:transform 4s cubic-bezier(0.1,0.7,0.1,1); }
+    .item { min-width:120px; padding:15px; background:#1e293b; border-radius:8px; text-align:center; }
+    .pointer { border-left:10px solid transparent; border-right:10px solid transparent; border-top:15px solid #22c55e; margin-bottom:5px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <h1>stavkinasport</h1>
+  <div>
+    <a href="#" onclick="show('home')">Головна</a>
+    <a href="#" onclick="show('bets')">Ставки</a>
+    <a href="#" onclick="show('cases')">Кейси</a>
+    <a href="#" onclick="show('profile')">Акаунт</a>
+  </div>
+</nav>
+
+<div class="container" id="home">
+  <div class="title">Бонуси</div>
+  <div class="card">+100% депозит</div>
+</div>
+
+<div class="container hidden" id="bets">
+  <div class="title">Ставки</div>
+
+  <div class="card">
+    NAVI vs FaZe <span class="badge">CS2</span><br><br>
+    <button onclick="bet(1.8)">1.8</button>
+    <button onclick="bet(2.0)">2.0</button>
+  </div>
+
+  <div class="card">
+    G2 vs Vitality <span class="badge">CS2</span><br><br>
+    <button onclick="bet(2.1)">2.1</button>
+    <button onclick="bet(1.7)">1.7</button>
+  </div>
+</div>
+
+<div class="container hidden" id="cases">
+  <div class="title">Кейси</div>
+  <div class="card">
+    <button onclick="openCase()">Відкрити кейс</button>
+  </div>
+</div>
+
+<div class="container hidden" id="profile">
+  <div class="title">Акаунт</div>
+  <div class="card">Баланс: <b id="balance">100</b>$</div>
+  <div class="card">
+    Інвентар:
+    <ul id="inventory"></ul>
+  </div>
+</div>
+
+<div id="caseModal" class="case-modal">
+  <div class="pointer"></div>
+  <div class="roulette">
+    <div id="track" class="track"></div>
+  </div>
+  <div id="result"></div>
+</div>
+
+<script>
+let balance = 100;
+let inventory = [];
+
+function show(page) {
+  document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+  document.getElementById(page).classList.remove('hidden');
+}
+
+function bet(odds) {
+  let win = Math.random() > 0.5;
+  if(win) {
+    balance += 10 * odds;
+    alert('Виграв');
+  } else {
+    balance -= 10;
+    alert('Програв');
+  }
+  document.getElementById('balance').innerText = balance.toFixed(2);
+}
+
+function openCase() {
+  const items = ['AK-47','AWP','Knife','Trash'];
+
+  const modal = document.getElementById('caseModal');
+  const track = document.getElementById('track');
+  const result = document.getElementById('result');
+
+  track.innerHTML='';
+  result.innerText='';
+
+  let roll=[];
+  for(let i=0;i<40;i++){
+    roll.push(items[Math.floor(Math.random()*items.length)]);
+  }
+
+  let winIndex=30;
+  let winItem=roll[winIndex];
+
+  roll.forEach(i=>{
+    let el=document.createElement('div');
+    el.className='item';
+    el.innerText=i;
+    track.appendChild(el);
+  });
+
+  modal.classList.add('active');
+
+  setTimeout(()=>{
+    track.style.transform=`translateX(-${winIndex*130}px)`;
+  },100);
+
+  setTimeout(()=>{
+    result.innerText='Випало: '+winItem;
+
+    inventory.push(winItem);
+    renderInventory();
+  },4200);
+
+  setTimeout(()=>{
+    modal.classList.remove('active');
+    track.style.transform='';
+  },6500);
+}
+
+function renderInventory(){
+  const list=document.getElementById('inventory');
+  list.innerHTML='';
+  inventory.forEach(item=>{
+    let li=document.createElement('li');
+    li.innerText=item;
+    list.appendChild(li);
+  });
+}
+</script>
+
+</body>
+</html>
