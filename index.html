@@ -1,1 +1,191 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StavkinaSport - Кіберспортивна платформа</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeAuthModal()"><i class="fa-solid fa-times"></i></button>
+            <h2 style="margin-bottom: 25px; color: var(--primary); text-align: center;">ВХІД В АКАУНТ</h2>
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px; display: block;">Ім'я користувача</label>
+                <input type="text" id="auth-username" placeholder="Введіть логін">
+            </div>
+            <div style="margin-bottom: 25px;">
+                <label style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px; display: block;">Пароль</label>
+                <input type="password" id="auth-password" placeholder="Введіть пароль">
+            </div>
+            <button class="btn-primary" style="width: 100%; font-size: 16px; padding: 15px;" onclick="handleAuth()">Авторизуватись</button>
+            <p style="color: var(--text-muted); font-size: 13px; text-align: center; margin-top: 15px;">Якщо акаунту немає, він буде створений автоматично.</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="bet-modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeBetModal()"><i class="fa-solid fa-times"></i></button>
+            <h2 style="margin-bottom: 10px; text-align: center;">ОФОРМЛЕННЯ СТАВКИ</h2>
+            <p id="bet-modal-desc" style="text-align: center; color: var(--text-muted); margin-bottom: 25px; font-size: 15px;"></p>
+            <div style="background: var(--bg-body); padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; display: flex; justify-content: space-between;">
+                <span>Коефіцієнт:</span>
+                <strong id="bet-modal-odd" style="color: var(--primary); font-size: 18px;">0.00</strong>
+            </div>
+            <div style="margin-bottom: 25px;">
+                <label style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px; display: block;">Сума ставки (₴)</label>
+                <input type="number" id="bet-amount" placeholder="Введіть суму" min="10" oninput="calculatePotentialWin()">
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 15px;">
+                <span>Можливий виграш:</span>
+                <strong id="bet-potential-win" style="color: var(--success);">0.00 ₴</strong>
+            </div>
+            <button class="btn-primary" style="width: 100%; font-size: 16px; padding: 15px;" onclick="confirmBet()">Зробити ставку</button>
+        </div>
+    </div>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <span class="logo-text-1">StavkiNaSport</span><span class="logo-text-2">ua</span>
+        </div>
+        <nav class="nav-links">
+            <a href="#home" class="active"><i class="fa-solid fa-house"></i> <span>Головна</span></a>
+            <a href="#bets"><i class="fa-solid fa-crosshairs"></i> <span>Лінія Ставок</span></a>
+            <a href="#analytics"><i class="fa-solid fa-chart-line"></i> <span>Аналітика</span></a>
+            <a href="#cases"><i class="fa-solid fa-box-open"></i> <span>Кейси Steam</span></a>
+            <a href="#profile"><i class="fa-solid fa-user-astronaut"></i> <span>Профіль</span></a>
+            <a href="#leaderboard"><i class="fa-solid fa-trophy"></i> <span>Рейтинг</span></a>
+        </nav>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="header" id="main-header"></header>
+        <main class="content">
+            <div id="home" class="container active">
+                <h2 class="page-title">Головна сторінка</h2>
+                <div class="card" style="background: linear-gradient(135deg, #180900, #ff6b00); border:none; margin-bottom: 40px; padding: 40px; position: relative; overflow: hidden;">
+                    <i class="fa-solid fa-bolt" style="position: absolute; right: -20px; top: -20px; font-size: 200px; color: rgba(255,255,255,0.1);"></i>
+                    <h2 style="font-size: 40px; margin-bottom: 15px; position: relative; z-index: 2;">ВІТАЛЬНИЙ БОНУС</h2>
+                    <p style="font-size: 18px; margin-bottom: 30px; max-width: 600px; line-height: 1.5; position: relative; z-index: 2;">Зареєструйся зараз та отримай <b>+200%</b> на свій перший депозит, а також безкоштовний кейс для старту!</p>
+                    <button class="btn-primary" style="background: #000; color: #fff; font-size: 16px; padding: 15px 30px; position: relative; z-index: 2;" onclick="requireAuth()">ЗАБРАТИ БОНУС</button>
+                </div>
+                <h3 style="margin-bottom: 20px; font-size: 22px;"><i class="fa-solid fa-fire" style="color:var(--primary)"></i> Гарячі події зараз</h3>
+                <div class="grid-2" id="hot-matches"></div>
+            </div>
+
+            <div id="bets" class="container">
+                <h2 class="page-title">Лінія Ставок (Кіберспорт)</h2>
+                <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 16px;">Робіть ставки на найкращі турніри з CS2, Dota 2 та Valorant.</p>
+                <div class="grid-2" id="bet-list"></div>
+            </div>
+
+            <div id="analytics" class="container">
+                <h2 class="page-title">Детальна Аналітика</h2>
+                <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 16px;">Статистика команд, попередні результати та експертні прогнози.</p>
+                <div class="grid-2" id="analytics-list"></div>
+            </div>
+
+            <div id="cases" class="container">
+                <h2 class="page-title">Відкриття Кейсів Steam</h2>
+                <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 16px;">Випробовуй свою вдачу. Предмети можна продавати назад!</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;" id="case-list"></div>
+            </div>
+
+            <div id="case-open" class="container">
+                <button onclick="location.hash='#cases'" style="background:transparent; color:var(--text-muted); font-size:16px; margin-bottom:20px; border: 1px solid var(--border); padding: 10px 20px; border-radius: 6px;">
+                    <i class="fa-solid fa-arrow-left"></i> Повернутись до вибору
+                </button>
+                <h2 class="page-title" id="current-case-title">Назва Кейсу</h2>
+                <div class="roulette-container">
+                    <div class="roulette-pointer"></div>
+                    <div class="roulette-track" id="roulette-track"></div>
+                </div>
+                <button class="btn-spin" id="btn-spin" onclick="spinCase()">ВІДКРИТИ ЗА <span id="case-price-display">0</span> ₴</button>
+                <br><br><br>
+                <h3 style="border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px;">Можливий вміст кейсу:</h3>
+                <div class="inventory-grid" id="case-contents"></div>
+            </div>
+
+            <div id="profile" class="container">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 20px;">
+                    <h2 class="page-title" style="margin-bottom:0;">Особистий Кабінет</h2>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <i class="fa-solid fa-circle-user" style="font-size: 40px; color: var(--border);"></i>
+                        <div>
+                            <span id="profile-username" style="color:var(--primary); font-weight:bold; font-size:22px; display: block;"></span>
+                            <span style="font-size: 13px; color: var(--text-muted);">Користувач</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="color:var(--text-muted); font-size:14px; text-transform: none;">Поточний баланс</h3>
+                            <h2 style="font-size:40px; color:var(--success); margin: 5px 0;" id="profile-balance">0.00 ₴</h2>
+                        </div>
+                        <button class="btn-primary" style="padding: 15px 25px; font-size: 16px;" onclick="addFunds()"><i class="fa-solid fa-plus"></i> Поповнити</button>
+                    </div>
+                    <div class="card" style="display: flex; justify-content: space-around; align-items: center; text-align: center;">
+                        <div>
+                            <i class="fa-solid fa-chart-simple" style="font-size: 24px; color: var(--text-muted);"></i>
+                            <h3 style="color:var(--text-muted); font-size:13px;">Всього ставок</h3>
+                            <p id="stat-total-bets" style="font-size: 24px; font-weight: bold; color: var(--text-main);">0</p>
+                        </div>
+                        <div style="width: 1px; height: 50px; background: var(--border);"></div>
+                        <div>
+                            <i class="fa-solid fa-box" style="font-size: 24px; color: var(--text-muted);"></i>
+                            <h3 style="color:var(--text-muted); font-size:13px;">Предметів</h3>
+                            <p id="stat-inv-count" style="font-size: 24px; font-weight: bold; color: var(--text-main);">0</p>
+                        </div>
+                    </div>
+                </div>
+                <br><br>
+                <h3><i class="fa-brands fa-steam"></i> Ваш Інвентар</h3>
+                <div class="inventory-grid" id="user-inventory"></div>
+                <br><br>
+                <div class="grid-2">
+                    <div class="card" style="padding: 0;">
+                        <h3 style="padding: 20px; background: var(--bg-sidebar); border-bottom: 1px solid var(--border);"><i class="fa-solid fa-gamepad"></i> Історія Ставок</h3>
+                        <ul class="list-group" id="user-bet-history" style="padding: 15px; max-height: 550px;"></ul>
+                    </div>
+                    <div class="card" style="padding: 0;">
+                        <h3 style="padding: 20px; background: var(--bg-sidebar); border-bottom: 1px solid var(--border);"><i class="fa-solid fa-money-bill-transfer"></i> Фінанси</h3>
+                        <div style="padding: 15px;">
+                            <h4 style="color: var(--success);">Поповнення</h4>
+                            <ul class="list-group" id="tx-deposits" style="max-height: 200px; margin-bottom: 20px;"></ul>
+                            <h4 style="color: var(--danger);">Витрати</h4>
+                            <ul class="list-group" id="tx-spendings" style="max-height: 200px;"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="leaderboard" class="container">
+                <h2 class="page-title">Рейтинг Гравців</h2>
+                <div class="card" style="padding: 0; overflow: hidden;">
+                    <table class="analytics-table" style="margin: 0;">
+                        <thead style="background: var(--bg-sidebar);">
+                            <tr>
+                                <th style="padding: 15px 20px;">Місце</th>
+                                <th style="padding: 15px 20px;">Гравець</th>
+                                <th style="padding: 15px 20px; text-align: right;">Баланс</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="data.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
