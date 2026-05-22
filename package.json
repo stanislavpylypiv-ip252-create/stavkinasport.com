@@ -1,0 +1,24 @@
+{
+  "name": "stavkinasport.com",
+  "version": "1.0.0",
+  "description": "StavkinaSport — це веб-платформа для ставок на віртуальний спорт, аналітики матчів та відкриття кейсів із предметами для Steam.",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stanislavpylypiv-ip252-create/stavkinasport.com.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/stanislavpylypiv-ip252-create/stavkinasport.com/issues"
+  },
+  "homepage": "https://github.com/stanislavpylypiv-ip252-create/stavkinasport.com#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.106.1"
+  }
+}

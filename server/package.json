@@ -1,0 +1,17 @@
+{
+  "name": "stavkinasport-backend",
+  "version": "1.0.0",
+  "description": "Backend for StavkinaSport betting platform",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "@supabase/supabase-js": "^2.106.1",
+    "dotenv": "^16.0.3"
+  }
+}
